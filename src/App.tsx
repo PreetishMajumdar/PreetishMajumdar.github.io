@@ -28,6 +28,7 @@ import {
   Terminal,
   X,
 } from 'lucide-react';
+import { CV_PDF_BASE64 } from './cvPdf';
 
 /* ============================================================================
    1. VERIFIED DATA LAYER (Single Source of Truth: Portfolio Website Brief)
@@ -2717,58 +2718,18 @@ function RAGEvaluationLab() {
 }
 
 /* ============================================================================
-   9. CV MODAL (Verified Brief Data — Print-to-PDF & Download HTML)
+   9. CV MODAL (Verified Brief Data — Print-to-PDF & Download PDF)
    ============================================================================ */
 
 function CVModal({ open, onClose }) {
   if (!open) return null;
 
   const handleDownloadHTML = () => {
-    const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<title>Preetish Majumdar — CV</title>
-<style>
-  body { font-family: Inter, -apple-system, sans-serif; color: #111; max-width: 820px; margin: 32px auto; padding: 0 24px; line-height: 1.5; }
-  h1 { margin: 0; font-size: 26px; }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin-top: 24px; }
-  .meta { color: #555; font-size: 13px; margin-top: 4px; }
-  ul { padding-left: 18px; margin-top: 6px; }
-  li { margin-bottom: 4px; font-size: 13.5px; }
-  .row { display: flex; justify-content: space-between; font-weight: 600; margin-top: 12px; font-size: 14px; }
-  .sub { color: #555; font-size: 13px; }
-</style>
-</head>
-<body>
-  <h1>Preetish Majumdar</h1>
-  <div class="meta">Data Scientist & Analyst · Manchester, United Kingdom · preetishmajumdar@gmail.com · linkedin.com/in/preetishmajumdar · github.com/PreetishMajumdar</div>
-  <h2>Summary</h2>
-  <p style="font-size:13.5px;">Data Scientist and Analyst with an MSc in Data Science (Distinction, University of Manchester) and a BTech in Computer Science, turning messy data into decisions through Python and SQL pipelines, Power BI dashboards, applied machine learning, evaluated RAG systems, and Bayesian experimentation.</p>
-  <h2>Experience</h2>
-  ${EXPERIENCE.map(
-    (e) =>
-      `<div class="row"><span>${e.role} — ${e.organisation}</span><span>${e.period}</span></div><div class="sub">${e.location}</div><ul>${e.highlights.map((h) => `<li>${h}</li>`).join('')}</ul>`
-  ).join('')}
-  <h2>Education</h2>
-  ${EDUCATION.map(
-    (ed) =>
-      `<div class="row"><span>${ed.institution} — ${ed.degree} (${ed.grade})</span><span>${ed.period}</span></div><div class="sub">${ed.note}</div>`
-  ).join('')}
-  <h2>Selected Projects</h2>
-  <ul>${PROJECTS.map((p) => `<li><strong>${p.title} (${p.year}):</strong> ${p.summary}</li>`).join('')}</ul>
-  <h2>Publications</h2>
-  <ul>${PUBLICATIONS.map((p) => `<li>${p.title} — ${p.venue} (${p.url})</li>`).join('')}</ul>
-  <h2>Core Skills</h2>
-  <ul>${SKILLS_CORE.map((s) => `<li><strong>${s.category}:</strong> ${s.items.join(', ')}</li>`).join('')}</ul>
-  <p style="font-size:12.5px;color:#555;"><strong>Working Knowledge / Familiarity:</strong> ${SKILLS_WORKING.join(', ')}</p>
-</body>
-</html>`;
-    const blob = new Blob([html], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
+    const bytes = Uint8Array.from(atob(CV_PDF_BASE64), (c) => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'Preetish_Majumdar_CV.html';
+    a.download = 'Preetish_Majumdar_CV.pdf';
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -2791,7 +2752,7 @@ function CVModal({ open, onClose }) {
               onClick={handleDownloadHTML}
               className="px-3 py-1.5 bg-[#D88A52] text-[#101112] font-mono text-xs font-medium flex items-center gap-1.5 hover:opacity-90"
             >
-              <Download className="w-3.5 h-3.5" /> Download HTML
+              <Download className="w-3.5 h-3.5" /> Download PDF
             </button>
             <button
               type="button"
@@ -2812,10 +2773,6 @@ function CVModal({ open, onClose }) {
         </div>
 
         <div className="p-6 overflow-y-auto space-y-6 text-sm text-[#92969B]">
-          <div className="p-3 border border-[#303235] bg-[#101112] font-mono text-[11px] text-[#92969B]">
-            Generated strictly from verified portfolio brief data. A static PDF
-            file can be swapped into this download action at deployment.
-          </div>
 
           <div>
             <h3 className="font-heading text-xl font-semibold text-[#F1F0EB]">
